@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>حَلّاقي — حلاقك المفضل… بموعدك</title>
+<meta name="theme-color" content="#14161A" />
+<meta name="description" content="حَلّاقي — منصة حجز مواعيد الحلاقة الرجالية في سورية" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14161A; --surface:#1D2024; --surface2:#262A2F; --line:#33373D;
+    --teal:#4FA8A0; --teal-dim:#3B7D77; --wine:#9B3742; --cream:#EDEFF0;
+    --dim:#8F9498; --green:#5FA777; --gold:#D9B168; --danger:#C2504F;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:#0A0A0B; height:100%;}
+  body{font-family:'IBM Plex Sans Arabic', sans-serif; -webkit-tap-highlight-color:transparent; overflow:hidden;}
+  #shell{
+    max-width:430px; margin:0 auto; height:100dvh; background:var(--bg);
+    display:flex; flex-direction:column; position:relative; overflow:hidden;
+  }
+  .statusbar{height:env(safe-area-inset-top,24px); background:var(--bg); flex-shrink:0;}
+  .screen{flex:1; overflow-y:auto; display:flex; flex-direction:column; -webkit-overflow-scrolling:touch;}
+  .screen::-webkit-scrollbar{display:none;}
+  h1,h2,h3,.display{font-family:'Cairo', sans-serif;}
+
+  .topbar{display:flex; align-items:center; gap:12px; height:56px; padding:0 16px; border-bottom:1px solid var(--line); flex-shrink:0;}
+  .topbar .back{background:none; border:none; color:var(--cream); font-size:20px; cursor:pointer; padding:4px;}
+  .topbar .title{font-weight:800; color:var(--cream); font-size:17px;}
+
+  .btn-primary{
+    width:100%; padding:14px; border-radius:16px; border:none; cursor:pointer;
+    background:var(--teal); color:#0E1112; font-family:'Cairo'; font-weight:800; font-size:15px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-primary:disabled{background:var(--surface2); color:var(--dim); opacity:.6; cursor:not-allowed;}
+  .btn-ghost{
+    display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border-radius:12px;
+    background:var(--surface); border:1px solid var(--line); color:var(--cream); font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  input.field{
+    width:100%; padding:13px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--line);
+    color:var(--cream); font-family:'IBM Plex Sans Arabic'; font-size:14px; outline:none;
+  }
+  input.field::placeholder{color:var(--dim);}
+  input.field:focus{border-color:var(--teal);}
+  label.field-label{display:block; font-size:12.5px; color:var(--cream); font-weight:600; margin-bottom:6px;}
+
+  .pole-stripe{
+    height:4px; border-radius:999px;
+    background-image:repeating-linear-gradient(-45deg, var(--wine) 0 10px, var(--cream) 10px 20px, var(--teal) 20px 30px);
+  }
+  .pole-mark{
+    width:60px; height:60px; border-radius:50%; flex-shrink:0;
+    background-image:repeating-linear-gradient(115deg, var(--wine) 0 8px, var(--cream) 8px 16px, var(--teal) 16px 24px);
+    display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px #000 inset, 0 4px 14px rgba(0,0,0,.5);
+  }
+  .pole-mark .hole{width:34px; height:34px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:16px;}
+
+  .chip-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .chip{
+    padding:12px; border-radius:12px; text-align:center; background:var(--surface); border:1px solid var(--line);
+    color:var(--cream); font-weight:600; font-size:14px; cursor:pointer;
+  }
+  .chip.active{background:rgba(79,168,160,.15); border-color:var(--teal); color:var(--teal);}
+
+  .filter-row{display:flex; gap:8px; padding:0 16px 14px; overflow-x:auto;}
+  .filter-row::-webkit-scrollbar{display:none;}
+  .filter-chip{
+    flex-shrink:0; padding:9px 14px; border-radius:999px; background:var(--surface); border:1px solid var(--line);
+    color:var(--cream); font-size:12.5px; font-weight:600; white-space:nowrap; cursor:pointer;
+  }
+  .filter-chip.active{background:var(--teal); color:#0E1112; border-color:var(--teal);}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden; margin-bottom:12px; cursor:pointer;}
+  .card-media{height:92px; display:flex; align-items:center; justify-content:center; position:relative;
+    background:linear-gradient(135deg, var(--surface2), #101012); font-size:28px;}
+  .badge{padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700;}
+  .badge.green{background:rgba(95,167,119,.18); color:var(--green);}
+  .badge.teal{background:rgba(79,168,160,.18); color:var(--teal);}
+  .badge.wine{background:rgba(155,55,66,.18); color:#e08890;}
+  .badge.gold{background:rgba(217,177,104,.18); color:var(--gold);}
+  .badge.neutral{background:rgba(143,148,152,.18); color:var(--dim);}
+  .role-card .card-body{display:flex; align-items:center; gap:12px; padding:16px 14px;}
+  .bar-track{height:8px; border-radius:999px; background:var(--surface2); overflow:hidden;}
+  .bar-fill{height:100%; border-radius:999px;}
+  .card-body{padding:12px 14px;}
+  .row-between{display:flex; align-items:center; justify-content:space-between;}
+  .salon-name{font-family:'Cairo'; font-weight:800; color:var(--cream); font-size:15px;}
+  .muted{color:var(--dim); font-size:12px;}
+
+  .service-row, .barber-row, .booking-row{
+    display:flex; align-items:center; justify-content:space-between; padding:13px 14px; border-radius:14px;
+    background:var(--surface); border:1px solid var(--line); margin-bottom:9px; cursor:pointer;
+  }
+  .avatar{width:40px; height:40px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;}
+
+  .stepper{display:flex; align-items:center; padding:14px 20px; gap:8px;}
+  .step-dot{width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:var(--surface2); color:var(--dim);}
+  .step-dot.done{background:var(--teal); color:#0E1112;}
+  .step-col{display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .step-label{font-size:10px; color:var(--dim);}
+  .step-label.on{color:var(--cream);}
+  .step-line{flex:1; height:2px; margin-bottom:14px; opacity:.3;}
+  .step-line.on{opacity:1;}
+
+  .time-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .time-cell{padding:11px; border-radius:12px; text-align:center; background:var(--surface); border:1px solid var(--line); color:var(--cream); font-weight:600; font-size:13px; cursor:pointer;}
+  .time-cell.active{background:var(--teal); color:#0E1112; border-color:var(--teal);}
+
+  .summary{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:16px;}
+  .summary-row{display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px;}
+  .summary-row:last-child{border-bottom:none;}
+  .summary-row .k{color:var(--dim); font-size:12.5px;}
+  .summary-row .v{color:var(--cream); font-weight:600;}
+
+  .toast{
+    position:absolute; bottom:80px; left:16px; right:16px; background:var(--surface2); border:1px solid var(--teal);
+    border-radius:14px; padding:12px 14px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 10px 30px rgba(0,0,0,.5);
+    transform:translateY(120%); transition:transform .35s ease; z-index:50;
+  }
+  .toast.show{transform:translateY(0);}
+  .toast .t-title{font-weight:700; color:var(--cream); font-size:12.5px; margin-bottom:2px;}
+  .toast .t-body{color:var(--dim); font-size:12px;}
+
+  .bottomnav{display:flex; align-items:center; justify-content:space-around; height:64px; border-top:1px solid var(--line); background:var(--bg); flex-shrink:0; padding-bottom:env(safe-area-inset-bottom,0);}
+  .nav-item{display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; background:none; border:none;}
+  .nav-item .ic{font-size:18px; opacity:.55;}
+  .nav-item.active .ic{opacity:1;}
+  .nav-item .lb{font-size:10px; color:var(--dim);}
+  .nav-item.active .lb{color:var(--teal); font-weight:700;}
+
+  .stars{display:flex; gap:3px; cursor:pointer;}
+  .star{font-size:30px; color:var(--surface2);}
+  .star.on{color:var(--gold);}
+  .rate-row{display:flex; justify-content:space-between; align-items:center; padding:6px 0;}
+
+  .empty-state{display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; padding:40px 20px; text-align:center; color:var(--dim);}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div class="statusbar"></div>
+  <div id="screen" class="screen"></div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+/* ---------------------------------------------------------------- */
+/* DATA — مطابقة لتفاصيل البرومت الأصلي                              */
+/* ---------------------------------------------------------------- */
+const CITIES = ["دمشق","ريف دمشق","درعا","حمص","حلب","اللاذقية","طرطوس","حماة"];
+
+const FILTERS = [
+  {id:"near",   label:"الأقرب إليك"},
+  {id:"top",    label:"الأعلى تقييماً"},
+  {id:"now",    label:"متاح الآن"},
+  {id:"most",   label:"الأكثر حجزاً"},
+  {id:"offers", label:"عروض اليوم"},
+  {id:"featured", label:"حلاقون مميزون"},
+];
+
+const SALONS = [
+  {
+    id:1, name:"Sharaf Barber", area:"المزة – دمشق", rating:4.8, reviews:127,
+    priceFrom:"50,000", barbersCount:4, available:true, hours:"9:00 ص – 11:00 م",
+    phone:"tel:+963000000001",
+    services:[
+      {id:"s1", name:"قص شعر", price:"50,000", dur:"30 دقيقة"},
+      {id:"s2", name:"قص + لحية", price:"75,000", dur:"45 دقيقة"},
+      {id:"s3", name:"حلاقة لحية", price:"30,000", dur:"20 دقيقة"},
+      {id:"s4", name:"قص VIP", price:"100,000", dur:"60 دقيقة"},
+    ],
+    barbers:[
+      {id:"b1", name:"محمد", rating:4.9, status:"متاح اليوم"},
+      {id:"b2", name:"أحمد", rating:4.7, status:"متاح بعد 30 دقيقة"},
+      {id:"b3", name:"عمر", rating:4.8, status:"متاح غداً"},
+    ],
+  },
+  {
+    id:2, name:"صالون الأصالة", area:"أبو رمانة – دمشق", rating:4.6, reviews:89,
+    priceFrom:"40,000", barbersCount:3, available:true, hours:"10:00 ص – 10:00 م",
+    phone:"tel:+963000000002",
+    services:[
+      {id:"s1", name:"قص شعر", price:"40,000", dur:"30 دقيقة"},
+      {id:"s2", name:"قص + لحية", price:"65,000", dur:"45 دقيقة"},
+      {id:"s3", name:"حلاقة لحية", price:"25,000", dur:"20 دقيقة"},
+    ],
+    barbers:[
+      {id:"b1", name:"خالد", rating:4.6, status:"متاح اليوم"},
+      {id:"b2", name:"سامر", rating:4.5, status:"متاح غداً"},
+    ],
+  },
+  {
+    id:3, name:"Royal Cut", area:"المالكي – دمشق", rating:4.9, reviews:203,
+    priceFrom:"60,000", barbersCount:5, available:false, hours:"9:00 ص – 12:00 ص",
+    phone:"tel:+963000000003",
+    services:[
+      {id:"s1", name:"قص شعر", price:"60,000", dur:"30 دقيقة"},
+      {id:"s2", name:"قص + لحية", price:"90,000", dur:"45 دقيقة"},
+      {id:"s4", name:"قص VIP", price:"120,000", dur:"60 دقيقة"},
+    ],
+    barbers:[
+      {id:"b1", name:"ياسر", rating:5.0, status:"متاح غداً"},
+      {id:"b2", name:"فادي", rating:4.8, status:"متاح غداً"},
+    ],
+  },
+];
+
+const DAYS = [
+  {id:"d1", label:"الأحد", num:16},
+  {id:"d2", label:"الاثنين", num:17},
+  {id:"d3", label:"الثلاثاء", num:18},
+];
+const TIMES = ["10:00","10:30","11:00","12:30","14:00","15:30","17:00"];
+const RATING_ROWS = ["النظافة","الوقت","جودة القص","التعامل"];
+
+const BARBER_INFO = { name:"محمد", rating:4.9, salon:"Sharaf Barber" };
+const BARBER_SCHEDULE = [
+  {time:"08:00", client:"سامر خليل", service:"قص شعر", status:"completed"},
+  {time:"09:00", client:"أحمد ديب", service:"قص + لحية", status:"completed"},
+  {time:"10:00", client:"خالد عيسى", service:"حلاقة لحية", status:"confirmed"},
+  {time:"11:00", client:"عمر فارس", service:"قص VIP", status:"pending"},
+  {time:"12:30", client:"وليد نصر", service:"قص شعر", status:"cancelled"},
+  {time:"14:00", client:"يوسف حمزة", service:"قص + لحية", status:"confirmed"},
+  {time:"15:30", client:"ماهر سلوم", service:"قص شعر", status:"pending"},
+  {time:"17:00", client:"طارق أمين", service:"قص + لحية", status:"confirmed"},
+];
+
+const OWNER_STATS = [
+  {icon:"📅", value:"32", label:"الحجوزات", color:"var(--teal)"},
+  {icon:"💰", value:"2,400,000 ل.س", label:"الإيرادات", color:"var(--gold)"},
+  {icon:"🧑‍🤝‍🧑", value:"7", label:"عملاء جدد", color:"var(--green)"},
+  {icon:"✕", value:"2", label:"الإلغاءات", color:"#e08890"},
+];
+const OWNER_TOP_BARBERS = [
+  {label:"محمد", value:12, color:"var(--teal)"},
+  {label:"أحمد", value:9, color:"var(--gold)"},
+  {label:"عمر", value:7, color:"#9fb0c4"},
+];
+const OWNER_TOP_SERVICES = [
+  {label:"قص + لحية", value:15, color:"var(--wine)"},
+  {label:"قص شعر", value:11, color:"var(--teal)"},
+  {label:"حلاقة لحية", value:6, color:"var(--gold)"},
+];
+
+/* ---------------------------------------------------------------- */
+/* STATE                                                              */
+/* ---------------------------------------------------------------- */
+const state = {
+  screen: "roleSelect",
+  role: null,
+  user: JSON.parse(localStorage.getItem("hallaqi_user") || "null"),
+  city: localStorage.getItem("hallaqi_city") || null,
+  salon: null, service: null, barber: null, day: null, time: null,
+  bookings: JSON.parse(localStorage.getItem("hallaqi_bookings") || "[]"),
+  activeFilter: "near",
+};
+
+function saveUser(){ localStorage.setItem("hallaqi_user", JSON.stringify(state.user)); }
+function saveCity(){ localStorage.setItem("hallaqi_city", state.city); }
+function saveBookings(){ localStorage.setItem("hallaqi_bookings", JSON.stringify(state.bookings)); }
+
+function go(screen){ state.screen = screen; render(); window.scrollTo(0,0); }
+
+/* ---------------------------------------------------------------- */
+/* TOAST (تذكيرات)                                                   */
+/* ---------------------------------------------------------------- */
+function showToast(title, body, ms=4000){
+  const el = document.getElementById("toast");
+  el.innerHTML = `<span style="font-size:18px">🔔</span><div><div class="t-title">${title}</div><div class="t-body">${body}</div></div>`;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> el.classList.remove("show"), ms);
+}
+
+/* ---------------------------------------------------------------- */
+/* RENDER HELPERS                                                     */
+/* ---------------------------------------------------------------- */
+function topbar(title, onBack, rightHtml){
+  return `<div class="topbar">
+    ${onBack ? `<button class="back" onclick="${onBack}">›</button>` : ""}
+    <span class="title">${title}</span>
+    ${rightHtml || ""}
+  </div>`;
+}
+function switchBtn(){
+  return `<button class="back" style="margin-inline-start:auto; font-size:14px; display:flex; align-items:center; gap:4px;" onclick="go('roleSelect')">⇄ <span style="font-size:11px; font-family:'IBM Plex Sans Arabic'; font-weight:600;">تبديل</span></button>`;
+}
+function stepper(step){
+  const labels = ["الحلاق","الموعد","التأكيد"];
+  return `<div class="stepper">${labels.map((l,i)=>`
+    <div class="step-col">
+      <div class="step-dot ${i<=step?'done':''}">${i<step?'✓':i+1}</div>
+      <div class="step-label ${i<=step?'on':''}">${l}</div>
+    </div>
+    ${i<labels.length-1?`<div class="pole-stripe step-line ${i<step?'on':''}"></div>`:""}
+  `).join("")}</div>`;
+}
+function bottomNav(active){
+  const items = [
+    {id:"home", ic:"🏠", lb:"الرئيسية"},
+    {id:"search", ic:"🔍", lb:"البحث"},
+    {id:"bookings", ic:"📅", lb:"حجوزاتي"},
+    {id:"profile", ic:"👤", lb:"حسابي"},
+  ];
+  return `<div class="bottomnav">${items.map(it=>`
+    <button class="nav-item ${active===it.id?'active':''}" onclick="onNavTap('${it.id}')">
+      <span class="ic">${it.ic}</span><span class="lb">${it.lb}</span>
+    </button>`).join("")}</div>`;
+}
+function onNavTap(id){
+  if(id==="home") go("home");
+  else if(id==="bookings") go("bookings");
+  else if(id==="profile") go("profile");
+  else showToast("قريباً", "هاد القسم رح يكون متوفر بالنسخة الجاية.");
+}
+
+/* ---------------------------------------------------------------- */
+/* SCREENS                                                            */
+/* ---------------------------------------------------------------- */
+function screenSignup(){
+  return `<div style="padding:56px 24px 24px; display:flex; flex-direction:column; height:100%;">
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:36px;">
+      <div class="pole-mark"><div class="hole">✂️</div></div>
+      <h1 style="font-weight:900; font-size:28px; color:var(--cream); margin-top:16px;">حَلّاقي</h1>
+      <p class="muted" style="margin-top:6px; font-size:14px;">حلاقك المفضل… بموعدك</p>
+      <div class="pole-stripe" style="width:60px; margin-top:16px;"></div>
+    </div>
+
+    <label class="field-label">الاسم</label>
+    <input class="field" id="inpName" placeholder="اسمك الكامل" style="margin-bottom:16px;" />
+    <label class="field-label">رقم الهاتف</label>
+    <input class="field" id="inpPhone" placeholder="09xxxxxxxx" type="tel" style="margin-bottom:8px;" />
+
+    <div style="margin-top:auto;">
+      <button class="btn-primary" onclick="submitSignup()">متابعة ‹</button>
+    </div>
+  </div>`;
+}
+function submitSignup(){
+  const name = document.getElementById("inpName").value.trim();
+  const phone = document.getElementById("inpPhone").value.trim();
+  if(!name || !phone){ showToast("خطأ", "الرجاء تعبئة الاسم ورقم الهاتف."); return; }
+  state.user = {name, phone};
+  saveUser();
+  go("city");
+}
+
+function screenCity(){
+  return `<div style="padding:32px 24px 24px; display:flex; flex-direction:column; height:100%;">
+    <p style="font-weight:700; color:var(--cream); font-size:14px; margin-bottom:12px;">اختر مدينتك</p>
+    <div class="chip-grid" style="margin-bottom:20px;">
+      ${CITIES.map(c=>`<div class="chip ${state._pickedCity===c?'active':''}" onclick="pickCityTmp('${c}')">${c}</div>`).join("")}
+    </div>
+    <div class="btn-ghost" style="margin-bottom:16px;" onclick="pickCityTmp('موقعي الحالي')">📍 استخدم موقعي الحالي</div>
+    <div style="margin-top:auto;">
+      <button class="btn-primary" id="cityContinueBtn" disabled onclick="confirmCity()">متابعة ‹</button>
+    </div>
+  </div>`;
+}
+function pickCityTmp(c){
+  state._pickedCity = c;
+  render();
+}
+function confirmCity(){
+  if(!state._pickedCity) return;
+  state.city = state._pickedCity;
+  saveCity();
+  go("home");
+}
+
+function screenHome(){
+  const list = SALONS;
+  return `
+    <div style="padding:20px 16px 12px;">
+      <div style="display:flex; align-items:center; gap:6px; color:var(--teal); margin-bottom:12px; font-size:12.5px; font-weight:600;">
+        📍 أين تريد أن تحلق؟ — ${state.city}
+      </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px; color:var(--dim); font-size:13px;" onclick="showToast('البحث','اكتب اسم صالون أو حلاق للبحث عنه.')">
+        🔎 ابحث عن حلاق أو صالون
+      </div>
+    </div>
+    <div class="filter-row">
+      ${FILTERS.map(f=>`<div class="filter-chip ${state.activeFilter===f.id?'active':''}" onclick="setFilter('${f.id}')">${f.label}</div>`).join("")}
+    </div>
+    <div style="flex:1; overflow-y:auto; padding:0 16px 8px;">
+      ${list.map(s=>`
+        <div class="card" onclick="openSalon(${s.id})">
+          <div class="card-media">✂️
+            <span style="position:absolute; top:8px; left:8px;">
+              ${s.available ? `<span class="badge green">🟢 متاح اليوم</span>` : `<span class="badge teal">غداً</span>`}
+            </span>
+          </div>
+          <div class="card-body">
+            <div class="row-between" style="margin-bottom:4px;">
+              <span class="salon-name">${s.name}</span>
+              <span style="color:var(--gold); font-size:12.5px; font-weight:700;">★ ${s.rating}</span>
+            </div>
+            <div class="muted" style="margin-bottom:8px;">📍 ${s.area}</div>
+            <div class="row-between">
+              <span class="muted">من ${s.priceFrom} ل.س</span>
+              <span class="muted">✂️ ${s.barbersCount} حلاقين</span>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    ${bottomNav("home")}
+  `;
+}
+function setFilter(id){ state.activeFilter = id; render(); }
+function openSalon(id){
+  state.salon = SALONS.find(s=>s.id===id);
+  go("salon");
+}
+
+function screenSalon(){
+  const s = state.salon;
+  return `
+    ${topbar(s.name, "go('home')")}
+    <div style="flex:1; overflow-y:auto;">
+      <div class="card-media" style="height:130px; font-size:36px;">✂️</div>
+      <div style="padding:16px; border-bottom:1px solid var(--line);">
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+          <span style="color:var(--gold);">★</span>
+          <span style="color:var(--cream); font-weight:700; font-size:13px;">${s.rating}</span>
+          <span class="muted">(${s.reviews} تقييم)</span>
+        </div>
+        <div class="muted" style="margin-bottom:6px;">📍 ${s.area}</div>
+        <div class="muted" style="margin-bottom:12px;">🕐 ${s.hours}</div>
+        <div style="display:flex; gap:8px;">
+          <a class="btn-ghost" style="flex:1; text-decoration:none;" href="${s.phone}">📞 اتصال</a>
+          <div class="btn-ghost" style="flex:1;" onclick="showToast('الاتجاهات','رح تفتح خرائط جوجل لهالموقع.')">📍 الاتجاهات</div>
+        </div>
+      </div>
+      <div style="padding:16px;">
+        <h3 style="color:var(--cream); font-weight:800; font-size:15px; margin-bottom:12px;">الخدمات</h3>
+        ${s.services.map(sv=>`
+          <div class="service-row" onclick="pickService('${sv.id}')">
+            <div>
+              <div style="color:var(--cream); font-weight:600; font-size:13.5px;">${sv.name}</div>
+              <div class="muted" style="margin-top:2px;">${sv.dur}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="color:var(--teal); font-weight:700; font-size:13px;">${sv.price} ل.س</span>
+              <span class="muted">‹</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+function pickService(sid){
+  state.service = state.salon.services.find(sv=>sv.id===sid);
+  go("barber");
+}
+
+function screenBarber(){
+  const s = state.salon;
+  return `
+    ${topbar("اختر الحلاق", "go('salon')")}
+    ${stepper(0)}
+    <div style="flex:1; overflow-y:auto; padding:0 16px;">
+      ${s.barbers.map(b=>`
+        <div class="barber-row" onclick="pickBarber('${b.id}')">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar">👤</div>
+            <div>
+              <div style="font-family:'Cairo'; font-weight:700; color:var(--cream); font-size:14px;">${b.name}</div>
+              <div style="color:var(--gold); font-size:11.5px; margin-top:2px;">★ ${b.rating}</div>
+            </div>
+          </div>
+          <span class="badge ${b.status==='متاح اليوم'?'green':'teal'}">${b.status}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+function pickBarber(bid){
+  state.barber = state.salon.barbers.find(b=>b.id===bid);
+  go("time");
+}
+
+function screenTime(){
+  if(!state._pickedDay) state._pickedDay = DAYS[2].id;
+  return `
+    ${topbar("اختر الموعد", "go('barber')")}
+    ${stepper(1)}
+    <div style="flex:1; overflow-y:auto; padding:0 16px;">
+      <p style="color:var(--cream); font-weight:600; font-size:13px; margin-bottom:10px;">اختر اليوم</p>
+      <div style="display:flex; gap:8px; margin-bottom:20px;">
+        ${DAYS.map(d=>`
+          <div class="chip" style="flex:1; ${state._pickedDay===d.id?'background:rgba(79,168,160,.15); border-color:var(--teal); color:var(--teal);':''}" onclick="pickDay('${d.id}')">
+            <div style="font-size:12px;">${d.label}</div>
+            <div style="font-family:'Cairo'; font-weight:800; font-size:16px;">${d.num}</div>
+          </div>
+        `).join("")}
+      </div>
+      <p style="color:var(--cream); font-weight:600; font-size:13px; margin-bottom:10px;">الأوقات المتاحة</p>
+      <div class="time-grid" style="margin-bottom:24px;">
+        ${TIMES.map(t=>`<div class="time-cell ${state.time===t?'active':''}" onclick="pickTime('${t}')">${t}</div>`).join("")}
+      </div>
+    </div>
+    <div style="padding:0 16px 20px;">
+      <button class="btn-primary" ${state.time?"":"disabled"} onclick="confirmBooking()">تأكيد الحجز</button>
+    </div>
+  `;
+}
+function pickDay(id){ state._pickedDay = id; state.day = id; render(); }
+function pickTime(t){ state.time = t; render(); }
+
+function confirmBooking(){
+  if(!state.day) state.day = state._pickedDay;
+  const booking = {
+    id: "bk_" + Date.now(),
+    salonName: state.salon.name,
+    serviceName: state.service ? state.service.name : "قص + لحية",
+    price: state.service ? state.service.price : "75,000",
+    barberName: state.barber ? state.barber.name : "—",
+    day: state.day, time: state.time, status: "confirmed",
+  };
+  state.bookings.unshift(booking);
+  saveBookings();
+  go("confirmation");
+  setTimeout(()=> showToast("تذكير", `غداً لديك موعد حلاقة الساعة ${booking.time}.`), 900);
+}
+
+function screenConfirmation(){
+  const s = state.salon, sv = state.service, b = state.barber;
+  const d = DAYS.find(x=>x.id===state.day) || DAYS[2];
+  return `
+    <div style="padding:40px 20px 24px; display:flex; flex-direction:column; height:100%;">
+      <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:24px;">
+        <div style="width:60px; height:60px; border-radius:50%; background:rgba(95,167,119,.15); display:flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:14px;">✓</div>
+        <h2 style="color:var(--cream); font-weight:800; font-size:18px;">تم حجز موعدك 🎉</h2>
+      </div>
+      <div class="summary">
+        <div class="summary-row"><span class="k">الصالون</span><span class="v">${s.name}</span></div>
+        <div class="summary-row"><span class="k">الخدمة</span><span class="v">${sv ? sv.name : "قص + لحية"}</span></div>
+        <div class="summary-row"><span class="k">الحلاق</span><span class="v">${b ? b.name : "—"}</span></div>
+        <div class="summary-row"><span class="k">التاريخ</span><span class="v">${d.label} ${d.num} أغسطس</span></div>
+        <div class="summary-row"><span class="k">الوقت</span><span class="v">${state.time}</span></div>
+        <div class="summary-row"><span class="k">السعر</span><span class="v">${sv ? sv.price : "75,000"} ل.س</span></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <div class="btn-ghost" style="flex:1;" onclick="showToast('التقويم','تمت إضافة الموعد لتقويمك.')">📅 إضافة للتقويم</div>
+        <div class="btn-ghost" style="flex:1;" onclick="showToast('الاتجاهات','رح تفتح خرائط جوجل لهالموقع.')">📍 الاتجاهات</div>
+      </div>
+      <button class="btn-ghost" style="margin-bottom:10px;" onclick="go('rating')">(تجربة) عرض شاشة التقييم بعد الحلاقة</button>
+      <div style="margin-top:auto;">
+        <button class="btn-primary" onclick="finishBooking()">العودة للرئيسية</button>
+      </div>
+    </div>
+  `;
+}
+function finishBooking(){
+  state.salon=null; state.service=null; state.barber=null; state.time=null; state._pickedDay=null;
+  go("home");
+}
+
+function screenRating(){
+  if(state._overall===undefined) state._overall = 0;
+  const b = state.barber;
+  return `
+    <div style="padding:32px 24px 24px; display:flex; flex-direction:column; height:100%;">
+      <button class="back" style="align-self:flex-start; margin-bottom:20px;" onclick="go('confirmation')">›</button>
+      <h2 style="text-align:center; color:var(--cream); font-weight:800; font-size:17px;">كيف كانت تجربتك؟</h2>
+      <p class="muted" style="text-align:center; margin:4px 0 20px;">مع ${b ? b.name : "الحلاق"}</p>
+      <div class="stars" style="justify-content:center; margin-bottom:28px;">
+        ${[1,2,3,4,5].map(n=>`<span class="star ${n<=state._overall?'on':''}" onclick="setOverall(${n})">★</span>`).join("")}
+      </div>
+      <p style="color:var(--cream); font-weight:700; font-size:13.5px; margin-bottom:8px;">كيف تقيم الحلاق؟</p>
+      ${RATING_ROWS.map(r=>`
+        <div class="rate-row">
+          <span style="color:var(--cream); font-size:13px;">${r}</span>
+          <span style="color:var(--gold); letter-spacing:1px;">★★★★★</span>
+        </div>
+      `).join("")}
+      <div style="margin-top:auto; padding-top:20px;">
+        <p style="text-align:center; color:var(--cream); font-weight:600; font-size:13px; margin-bottom:10px;">هل تريد إعادة الحجز؟</p>
+        <button class="btn-primary" onclick="rebookSame()">احجز نفس الحلاق</button>
+      </div>
+    </div>
+  `;
+}
+function setOverall(n){ state._overall = n; render(); }
+function rebookSame(){ state._overall = 0; showToast("تم", "شكراً لتقييمك! رح يوصلك تذكير بالحجز القادم."); go("home"); }
+
+function screenBookings(){
+  if(state.bookings.length===0){
+    return `${topbar("حجوزاتي")}
+      <div class="empty-state">
+        <div style="font-size:40px; margin-bottom:10px;">📅</div>
+        <p>ما في عندك حجوزات حالياً</p>
+      </div>
+      ${bottomNav("bookings")}`;
+  }
+  return `
+    ${topbar("حجوزاتي")}
+    <div style="flex:1; overflow-y:auto; padding:16px;">
+      ${state.bookings.map(bk=>{
+        const d = DAYS.find(x=>x.id===bk.day) || DAYS[2];
+        return `
+        <div class="card" style="cursor:default;">
+          <div class="card-body">
+            <div class="row-between" style="margin-bottom:6px;">
+              <span class="salon-name">${bk.salonName}</span>
+              <span class="badge ${bk.status==='confirmed'?'green':'wine'}">${bk.status==='confirmed'?'مؤكد':'ملغى'}</span>
+            </div>
+            <div class="muted" style="margin-bottom:2px;">${bk.serviceName} · مع ${bk.barberName}</div>
+            <div class="muted" style="margin-bottom:12px;">${d.label} ${d.num} أغسطس — ${bk.time}</div>
+            ${bk.status==='confirmed' ? `
+              <div style="display:flex; gap:8px;">
+                <div class="btn-ghost" style="flex:1;" onclick="showToast('تعديل الموعد','هالميزة رح تتوفر قريباً.')">✏️ تعديل</div>
+                <div class="btn-ghost" style="flex:1; color:var(--danger); border-color:var(--danger);" onclick="cancelBooking('${bk.id}')">✕ إلغاء</div>
+              </div>` : ``}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+    ${bottomNav("bookings")}
+  `;
+}
+function cancelBooking(id){
+  const bk = state.bookings.find(b=>b.id===id);
+  if(bk){ bk.status = "cancelled"; saveBookings(); showToast("تم الإلغاء", "تم إلغاء موعدك بنجاح."); render(); }
+}
+
+function screenRoleSelect(){
+  const cards = [
+    {role:"barber", icon:"🗓️", title:"تطبيق الحلاق", sub:"إدارة جدول مواعيدك اليومي"},
+    {role:"customer", icon:"✂️", title:"تطبيق الزبون", sub:"ابحث واحجز موعد حلاقة"},
+    {role:"owner", icon:"📊", title:"لوحة صاحب الصالون", sub:"تابع أداء صالونك وحلاقيك"},
+  ];
+  return `
+    <div style="padding:56px 24px 24px; display:flex; flex-direction:column; height:100%;">
+      <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:32px;">
+        <div class="pole-mark"><div class="hole">✂️</div></div>
+        <h1 style="font-weight:900; font-size:26px; color:var(--cream); margin-top:14px;">حَلّاقي</h1>
+        <p class="muted" style="margin-top:6px; font-size:13.5px;">اختر الواجهة يلي بدك تجربها</p>
+      </div>
+      ${cards.map(c=>`
+        <div class="card role-card" style="cursor:pointer;" onclick="selectRole('${c.role}')">
+          <div class="card-body">
+            <div style="font-size:24px;">${c.icon}</div>
+            <div style="flex:1;">
+              <div style="font-family:'Cairo'; font-weight:800; color:var(--cream); font-size:14.5px;">${c.title}</div>
+              <div class="muted" style="margin-top:2px; font-size:12px;">${c.sub}</div>
+            </div>
+            <span class="muted">‹</span>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+function selectRole(role){
+  state.role = role;
+  if(role==="customer"){
+    if(state.user && state.city) go("home");
+    else if(state.user) go("city");
+    else go("onboarding");
+  } else if(role==="barber"){
+    go("barberHome");
+  } else if(role==="owner"){
+    go("ownerHome");
+  }
+}
+
+function screenProfile(){
+  const u = state.user || {name:"—", phone:"—"};
+  return `
+    ${topbar("حسابي")}
+    <div style="flex:1; overflow-y:auto; padding:16px;">
+      <div class="card" style="cursor:default; margin-bottom:16px;">
+        <div class="card-body" style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar" style="width:48px; height:48px; font-size:20px;">👤</div>
+          <div>
+            <div style="font-family:'Cairo'; font-weight:800; color:var(--cream); font-size:15px;">${u.name}</div>
+            <div class="muted" style="margin-top:2px;">${u.phone}</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-ghost" style="margin-bottom:20px;">📍 المدينة: ${state.city || "—"}</div>
+      <button class="btn-primary" onclick="go('roleSelect')">⇄ تبديل الواجهة</button>
+    </div>
+    ${bottomNav("profile")}
+  `;
+}
+
+/* --------------------------- تطبيق الحلاق -------------------------- */
+function screenBarberHome(){
+  const total = BARBER_SCHEDULE.length;
+  const done = BARBER_SCHEDULE.filter(a=>a.status==="completed").length;
+  return `
+    ${topbar("لوحة الحلاق", null, switchBtn())}
+    <div style="padding:16px 16px 0;">
+      <div class="card" style="cursor:default; margin-bottom:16px;">
+        <div class="card-body" style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar" style="width:48px; height:48px; font-size:20px;">👤</div>
+          <div style="flex:1;">
+            <div style="font-family:'Cairo'; font-weight:800; color:var(--cream); font-size:15px;">${BARBER_INFO.name}</div>
+            <div class="muted" style="margin-top:2px;">${BARBER_INFO.salon} · ★ ${BARBER_INFO.rating}</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'Cairo'; font-weight:800; color:var(--teal); font-size:16px;">${done}/${total}</div>
+            <div class="muted" style="font-size:10.5px;">أُنجز اليوم</div>
+          </div>
+        </div>
+      </div>
+      <p style="color:var(--cream); font-weight:700; font-size:13.5px; margin-bottom:10px;">جدول اليوم — الأحد 16 أغسطس</p>
+    </div>
+    <div style="flex:1; overflow-y:auto; padding:0 16px 16px;">
+      ${BARBER_SCHEDULE.map((a,i)=>apptRow(a,i)).join("")}
+      <p class="muted" style="text-align:center; margin-top:6px; font-size:11px;">دوس على أي موعد لتغيير حالته</p>
+    </div>
+  `;
+}
+function apptRow(a,i){
+  const map = {
+    confirmed:{dot:"🟢", txt:"مؤكد", cls:"green"},
+    pending:{dot:"🟡", txt:"بانتظار التأكيد", cls:"gold"},
+    cancelled:{dot:"🔴", txt:"ملغي", cls:"wine"},
+    completed:{dot:"⚪", txt:"مكتمل", cls:"neutral"},
+  };
+  const s = map[a.status];
+  return `
+    <div class="booking-row" onclick="toggleApptStatus(${i})">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="font-family:'Cairo'; font-weight:800; color:var(--cream); font-size:14px; min-width:44px;">${a.time}</div>
+        <div>
+          <div style="color:var(--cream); font-weight:600; font-size:13.5px;">${a.client}</div>
+          <div class="muted" style="margin-top:2px;">${a.service}</div>
+        </div>
+      </div>
+      <span class="badge ${s.cls}">${s.dot} ${s.txt}</span>
+    </div>
+  `;
+}
+function toggleApptStatus(i){
+  const order = ["confirmed","completed","pending","cancelled"];
+  const cur = BARBER_SCHEDULE[i].status;
+  BARBER_SCHEDULE[i].status = order[(order.indexOf(cur)+1) % order.length];
+  render();
+}
+
+/* ---------------------- لوحة صاحب الصالون -------------------------- */
+function statCard(icon,value,label,color){
+  return `<div class="card" style="cursor:default;">
+    <div class="card-body" style="text-align:center; padding:16px 10px;">
+      <div style="font-size:20px; margin-bottom:6px;">${icon}</div>
+      <div style="font-family:'Cairo'; font-weight:800; font-size:16px; color:${color};">${value}</div>
+      <div class="muted" style="margin-top:4px; font-size:11px;">${label}</div>
+    </div>
+  </div>`;
+}
+function barRow(label, value, max, color){
+  const pct = Math.round((value/max)*100);
+  return `<div style="margin-bottom:14px;">
+    <div class="row-between" style="margin-bottom:6px; font-size:12.5px;">
+      <span style="color:var(--cream); font-weight:600;">${label}</span>
+      <span style="color:${color}; font-weight:700;">${value}</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+  </div>`;
+}
+function screenOwnerHome(){
+  const maxBarbers = Math.max(...OWNER_TOP_BARBERS.map(b=>b.value));
+  const maxServices = Math.max(...OWNER_TOP_SERVICES.map(s=>s.value));
+  return `
+    ${topbar("Sharaf Barber — لوحة التحكم", null, switchBtn())}
+    <div style="flex:1; overflow-y:auto; padding:16px;">
+      <p class="muted" style="margin-bottom:14px;">أداء اليوم — الأحد 16 أغسطس</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px;">
+        ${OWNER_STATS.map(s=>statCard(s.icon, s.value, s.label, s.color)).join("")}
+      </div>
+      <h3 style="color:var(--cream); font-weight:800; font-size:14.5px; margin-bottom:14px;">أفضل الحلاقين</h3>
+      <div style="margin-bottom:24px;">
+        ${OWNER_TOP_BARBERS.map(b=>barRow(b.label, b.value, maxBarbers, b.color)).join("")}
+      </div>
+      <h3 style="color:var(--cream); font-weight:800; font-size:14.5px; margin-bottom:14px;">أكثر الخدمات طلباً</h3>
+      <div>
+        ${OWNER_TOP_SERVICES.map(s=>barRow(s.label, s.value, maxServices, s.color)).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------------------------------------------------------------- */
+/* ROUTER                                                             */
+/* ---------------------------------------------------------------- */
+function render(){
+  const el = document.getElementById("screen");
+  let html = "";
+  switch(state.screen){
+    case "roleSelect": html = screenRoleSelect(); break;
+    case "onboarding": html = screenSignup(); break;
+    case "city": html = screenCity(); break;
+    case "home": html = screenHome(); break;
+    case "salon": html = screenSalon(); break;
+    case "barber": html = screenBarber(); break;
+    case "time": html = screenTime(); break;
+    case "confirmation": html = screenConfirmation(); break;
+    case "rating": html = screenRating(); break;
+    case "bookings": html = screenBookings(); break;
+    case "profile": html = screenProfile(); break;
+    case "barberHome": html = screenBarberHome(); break;
+    case "ownerHome": html = screenOwnerHome(); break;
+    default: html = screenRoleSelect();
+  }
+  el.innerHTML = html;
+  if(document.getElementById("cityContinueBtn")){
+    document.getElementById("cityContinueBtn").disabled = !state._pickedCity;
+  }
+}
+render();
+
+/* PWA install: register service worker */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
